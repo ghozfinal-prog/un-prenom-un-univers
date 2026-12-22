@@ -45,12 +45,14 @@ function majTexte() { const v = champ.value; if (v === texteVu) return; const pl
   if (plus && v.trim()) { lancerSon(); if (mus && ac.state !== 'closed') { const a = adn(v), c = [...v.trim()].pop(); mus.charger(Object.assign(a, { nLettres: 1 })); if (/\S/.test(c)) { const n = mus.deg(a.degre(c)) + 12; mus.piano(n, ac.currentTime + .02, .3, { echo: .4, rev: .7 }); mus.cloche(n + 12, ac.currentTime + .03, .03); } } } }
 function ecran(nom) { document.body.dataset.ecran = nom; }
 function versTitre() { mode = 'titre'; ecran('titre'); if (mus) mus.silence(0, .5); mus = ac ? new Musique(ac) : null; if (mus && muet) mus.sortie.gain.value = 0; vue.x = vue.y = 0; vue.zoom = 1; SIM.neuf = true; texteVu = null; majTexte(); dire(''); setTimeout(() => champ.focus({ preventScroll: true }), 60); champ.select(); }
-function creer() {
+async function creer() {
   const v = champ.value.trim(); if (!v) { champ.focus(); return; } lancerSon(); champ.blur(); memoire.ecrire('univers-prenom', v); poserAdresse(v); garderEcran();
-  ecran('film'); mode = 'prepare';
+  mode = 'prepare'; const pret = programmes.every(estPret); ecran(pret ? 'film' : 'charge'); if (!pret) { await attendreProgrammes(programmes); if (mode !== 'prepare') return; }
   // Laisse le navigateur afficher avant les calculs lourds
-  requestAnimationFrame(() => requestAnimationFrame(() => { fabriquer(v); aller(0); }));
+  requestAnimationFrame(() => requestAnimationFrame(() => { try { programmes.forEach(finir); fabriquer(v); aller(0); } catch (e) { echouer(e); } }));
 }
+function echouer(e) { console.error(e); mode = 'erreur'; ecran('erreur'); $('detail').textContent = String(e.message || e).slice(0, 300); }
+async function attendreProgrammes(l) { for (;;) { const n = l.filter(estPret).length; $('jauge').style.transform = `scaleX(${n / l.length})`; if (n === l.length) return; await new Promise((r) => setTimeout(r, 40)); } }
 function fabriquer(v) {
   const a = adn(v); cuireUnivers(a); let m = 0; for (const h of TERRE.h) m = Math.max(m, h); TERRE.max = m + .06; const tri = Float32Array.from(TERRE.h).sort(); preparerFilm(a); A.neige = borne(tri[Math.floor(tri.length * (a.planete.monde.id === 'glace' ? .62 : a.planete.monde.id === 'dore' ? .985 : .90))], .55, 2.2);
   poserTexte(SIM.nom, ciblesTexte(v, { larg: Math.min(11.5, 2 * 13 * recul() * Math.tan(22.5 * rad) * aspect() * .82) })); carteFin();
@@ -164,9 +166,10 @@ function pas(dt, ms) {
 async function demarrer() {
   if (!COMPATIBLE) { mode = 'erreur'; ecran('erreur'); return; }
   reglerPuissance(); try { await Promise.race([Promise.all([document.fonts.load(`500 80px Jost`, 'Aé'), document.fonts.load(`400 20px Jost`, 'Aé'), document.fonts.load(`500 80px Jost`, lireAdresse() || memoire.lire('univers-prenom') || 'A')]), new Promise((r) => setTimeout(r, 2500))]); } catch {}
-  const total = programmes.length; for (;;) { const n = programmes.filter(estPret).length; $('jauge').style.transform = `scaleX(${n / total})`; if (n === total) break; await new Promise((r) => setTimeout(r, 40)); }
-  try { programmes.forEach(finir); cuireCommuns(); preparerSim(); taille(); Q.ciel = null; const a = adn('titre'); const c = Q._ciel = cible(1024, 512, '16', { rep: 'x' }); vers(c); utiliser(P_CIEL, { uG: a.decal.slice(0, 3), uC1: a.gal.c1, uC2: a.gal.c2, uC0: a.gal.c0, uAxeG: [.3, .8, .5] }); plein(); Q.ciel = c.t; A = a; A.ondes = new Array(72).fill(0); }
-  catch (e) { console.error(e); mode = 'erreur'; ecran('erreur'); $('detail').textContent = String(e.message || e).slice(0, 300); return; }
+  // L'écran titre s'affiche dès que possible ; les scènes les plus lourdes finissent de se préparer pendant la saisie
+  const lourds = [P_PAYS, P_PLANETE_CARTE, P_PLANETE, P_TROU, P_CIELSOL, P_RELIEF, P_EBAUCHE], titre = programmes.filter((P) => !lourds.includes(P)); await attendreProgrammes(titre);
+  try { titre.forEach(finir); cuireCommuns(); preparerSim(); taille(); Q.ciel = null; const a = adn('titre'); const c = Q._ciel = cible(1024, 512, '16', { rep: 'x' }); vers(c); utiliser(P_CIEL, { uG: a.decal.slice(0, 3), uC1: a.gal.c1, uC2: a.gal.c2, uC0: a.gal.c0, uAxeG: [.3, .8, .5] }); plein(); Q.ciel = c.t; A = a; A.ondes = new Array(72).fill(0); }
+  catch (e) { echouer(e); return; }
   const recu = lireAdresse(); champ.value = recu || memoire.lire('univers-prenom') || ''; if (recu) { recuNom = recu; traduire(); }
   versTitre(); souffler(1800); requestAnimationFrame(image);
 }
