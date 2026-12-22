@@ -23,7 +23,8 @@ Une fois ouverte, l'appli marche aussi sans connexion.
 | --- | --- | --- |
 | Tourner autour | glisser | glisser |
 | Zoomer | molette | deux doigts |
-| Pause, son, plein écran | Espace, M, F | boutons |
+| Pause, son, chapitres | Espace, M, barre du bas | un toucher affiche la commande |
+| Plein écran | F | automatique |
 | Piloter le vol | souris ou flèches | un doigt |
 | Changer l'heure du jour | molette, ou E et C | deux doigts |
 

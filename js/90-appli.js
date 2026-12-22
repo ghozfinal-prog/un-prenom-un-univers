@@ -82,17 +82,19 @@ function avancerVol(dt) {
 }
 
 // ── commandes ──
-const doigts = new Map(); let ecart = 0;
+const doigts = new Map(); let ecart = 0, tape = null, glisse = false;
+document.body.classList.toggle('tel', TELEPHONE);
+const geste = () => { if (!TELEPHONE) montrer(); }; // sur téléphone, seul un toucher bref affiche la commande
 function pincer() { const [a, b] = [...doigts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (ecart) { const k = d / ecart; if (mode === 'vol') vol.e = borne(vol.e + Math.log(k) * .9, -20 * rad, 1.3); else vue.zoom = borne(vue.zoom / k, .45, 2.2); } ecart = d; }
 const inter = (e) => e.target.closest('button,input,dialog,a,.carte');
 addEventListener('pointermove', (e) => {
   if (doigts.has(e.pointerId)) { doigts.set(e.pointerId, [e.clientX, e.clientY]); if (doigts.size === 2) { pincer(); return; } }
   const r = canvas.getBoundingClientRect(); const x = ((e.clientX - r.left) / r.width) * 2 - 1, y = 1 - ((e.clientY - r.top) / r.height) * 2; doigt.dans = true;
   if (vue.tenu) { const k = 3.0 / r.height; vue.vx = (e.clientX - vue.lx) * k; vue.vy = (e.clientY - vue.ly) * k; vue.x += vue.vx; vue.y += vue.vy; vue.lx = e.clientX; vue.ly = e.clientY; vue.bouge = true; }
-  doigt.force = Math.min(1, (doigt.force || 0) + Math.hypot(x - doigt.x, y - doigt.y) * 5); doigt.x = x; doigt.y = y; montrer();
+  doigt.force = Math.min(1, (doigt.force || 0) + Math.hypot(x - doigt.x, y - doigt.y) * 5); doigt.x = x; doigt.y = y; geste();
 });
-canvas.addEventListener('pointerdown', (e) => { montrer(); if (e.pointerType === 'touch') { doigts.set(e.pointerId, [e.clientX, e.clientY]); ecart = 0; if (doigts.size > 1) { vue.tenu = false; return; } } if (mode === 'vol') { doigt.appui = e.pointerType !== 'touch'; doigt.dans = true; } else if (mode !== 'titre') { vue.tenu = true; vue.bouge = false; vue.lx = e.clientX; vue.ly = e.clientY; } try { canvas.setPointerCapture(e.pointerId); } catch {} if (mode === 'titre') { doigt.force = 2.4; champ.focus({ preventScroll: true }); } });
-const lacher = (e) => { doigts.delete(e.pointerId); ecart = 0; vue.tenu = false; doigt.appui = false; if (e.pointerType === 'touch') doigt.dans = false; };
+canvas.addEventListener('pointerdown', (e) => { geste(); tape = TELEPHONE && !doigts.size ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null; if (e.pointerType === 'touch') { doigts.set(e.pointerId, [e.clientX, e.clientY]); ecart = 0; if (doigts.size > 1) { vue.tenu = false; return; } } if (mode === 'vol') { doigt.appui = e.pointerType !== 'touch'; doigt.dans = true; } else if (mode !== 'titre') { vue.tenu = true; vue.bouge = false; vue.lx = e.clientX; vue.ly = e.clientY; } try { canvas.setPointerCapture(e.pointerId); } catch {} if (mode === 'titre') { doigt.force = 2.4; champ.focus({ preventScroll: true }); } });
+const lacher = (e) => { if (tape && e.type === 'pointerup' && mode === 'film' && e.timeStamp - tape.t < 400 && Math.hypot(e.clientX - tape.x, e.clientY - tape.y) < 12) { if (document.body.classList.contains('actif')) document.body.classList.remove('actif'); else montrer(); } tape = null; doigts.delete(e.pointerId); ecart = 0; vue.tenu = false; doigt.appui = false; if (e.pointerType === 'touch') doigt.dans = false; };
 addEventListener('pointerup', lacher); addEventListener('pointercancel', lacher); document.addEventListener('mouseleave', () => { doigt.dans = false; });
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); if (mode === 'vol') vol.e = borne(vol.e - e.deltaY * .00035, -20 * rad, 1.3); else vue.zoom = borne(vue.zoom * Math.exp(e.deltaY * .0007), .45, 2.2); }, { passive: false });
 let dernierGeste = 0; function montrer() { dernierGeste = performance.now(); document.body.classList.add('actif'); }
@@ -103,6 +105,17 @@ $('forme').addEventListener('submit', (e) => { e.preventDefault(); if (mode === 
 champ.addEventListener('input', majTexte);
 $('pause').onclick = basculerPause; $('son').onclick = basculerSon; $('plein').onclick = pleinEcran; $('autre').onclick = versTitre; $('autre2').onclick = versTitre; $('revoir').onclick = () => aller(0); $('voler').onclick = decoller; $('atterrir').onclick = () => { aller(H.fin); };
 $('chapitres').append(...CHAPITRES.map((t) => { const b = document.createElement('button'); b.type = 'button'; b.onclick = () => aller(t); return b; }));
+// Sur téléphone, la ligne de temps se touche et se glisse ; elle s'accroche au début des chapitres
+const nomChap = (t) => { let i = 0; CHAPITRES.forEach((c, k) => { if (t >= c) i = k; }); return L.chapitres[i]; };
+function montrerAvance(t) { $('avance').style.transform = `scaleX(${borne(t / H.fin, 0, 1)})`; if (!TELEPHONE) return; const n = nomChap(t); if ($('ou').textContent !== n) { $('ou').textContent = n; $('fil').setAttribute('aria-valuetext', n); } $('fil').setAttribute('aria-valuenow', Math.round(t)); }
+if (TELEPHONE) {
+  const f = $('fil'); f.tabIndex = 0; f.setAttribute('role', 'slider'); f.setAttribute('aria-valuemin', 0); f.setAttribute('aria-valuemax', H.fin); f.dataset.nom = 'avancement';
+  $('rail').append(...CHAPITRES.slice(1).map((t) => { const i = document.createElement('i'); i.style.left = t / H.fin * 100 + '%'; return i; }));
+  let visee = 0; const viser = (e) => { const r = $('rail').getBoundingClientRect(); visee = borne((e.clientX - r.left) / r.width, 0, 1) * H.fin; const c = CHAPITRES.find((c) => Math.abs(c - visee) < 3.5); if (c !== undefined) visee = c; montrerAvance(visee); montrer(); };
+  f.addEventListener('pointerdown', (e) => { glisse = true; try { f.setPointerCapture(e.pointerId); } catch {} viser(e); }); f.addEventListener('pointermove', (e) => { if (glisse) viser(e); });
+  f.addEventListener('pointerup', () => { if (glisse) { glisse = false; aller(visee); } }); f.addEventListener('pointercancel', () => { glisse = false; });
+  $('barre').addEventListener('pointerdown', montrer);
+}
 addEventListener('keydown', (e) => {
   if (mode === 'titre' || e.ctrlKey || e.metaKey || e.altKey) return; touches.add(e.code); montrer();
   if (mode === 'vol') { if (e.code === 'Escape') aller(H.fin); if (/^(Arrow|Space)/.test(e.code) && !inter(e)) e.preventDefault(); return; }
@@ -158,7 +171,7 @@ function pas(dt, ms) {
   if (blocage !== null) temps = blocage; else if (!pause) { if (mode === 'film') { if (!surAudio && ac && ac.state === 'running') { const t = temps; caler(t); } temps = horloge() - base0; programmer(temps); } else { temps += dt; programmer(horloge() - base0); } }
   if (mode === 'vol') { if (!pause) avancerVol(dt); dessiner(temps, 'vol'); }
   else { dessiner(temps, 'film'); let s = ''; for (const [a, b, x] of A.leg) if (temps >= a && temps < b) s = x; dire(s); if (temps > H.fin - 2.5 && !finVue) { finVue = true; ecran('fin'); }
-    $('avance').style.transform = `scaleX(${borne(temps / H.fin, 0, 1)})`; let i = 0; CHAPITRES.forEach((t, k) => { if (temps >= t) i = k; }); if (i !== chapVu) { chapVu = i; [...$('chapitres').children].forEach((b, k) => { b.toggleAttribute('aria-current', k === i); if (k === i) $('chapitres').scrollTo({ left: b.offsetLeft - 60, behavior: 'smooth' }); }); } }
+    if (!glisse) montrerAvance(temps); let i = 0; CHAPITRES.forEach((t, k) => { if (temps >= t) i = k; }); if (i !== chapVu) { chapVu = i; [...$('chapitres').children].forEach((b, k) => { b.toggleAttribute('aria-current', k === i); if (k === i) $('chapitres').scrollTo({ left: b.offsetLeft - 60, behavior: 'smooth' }); }); } }
   if (ms - dernierGeste > 2600 && !pause) document.body.classList.remove('actif');
 }
 

@@ -17,7 +17,7 @@
 <meta name="apple-mobile-web-app-title" content="Univers">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- Pas de « black-translucent » : iOS laisse alors une bande vide en bas (bugs.webkit.org/show_bug.cgi?id=313800) -->
 <style>
 @font-face{font-family:Jost;src:url(polices/jost-cyrillique.woff2) format("woff2");font-weight:400 500;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:Jost;src:url(polices/jost-latin-ext.woff2) format("woff2");font-weight:400 500;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -58,7 +58,7 @@ input:focus-visible{outline:0;border-bottom-color:#fff;box-shadow:0 1.5px 0 #fff
 .actif[data-ecran=film] #legende,.pause[data-ecran=film] #legende{translate:-50% -64px}
 #barre{position:fixed;inset:auto 0 0;padding:26px var(--cotes) calc(14px + var(--bas));display:flex;align-items:center;gap:4px;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;background:linear-gradient(#0000,#000c)}
 .actif[data-ecran=film] #barre,.pause[data-ecran=film] #barre,[data-ecran=film] #barre:focus-within{opacity:1;visibility:visible}
-#fil{position:absolute;left:var(--cotes);right:var(--cotes);top:18px;height:2px;background:#ffffff33}#avance{height:100%;background:var(--encre);transform-origin:left;transform:scaleX(0)}
+#fil{position:absolute;left:var(--cotes);right:var(--cotes);top:18px}#rail{position:relative;height:2px;background:#ffffff33}#rail i{display:none}#avance{height:100%;background:var(--encre);transform-origin:left;transform:scaleX(0)}
 #chapitres{flex:1;display:flex;overflow-x:auto;scrollbar-width:none}#chapitres button{flex:none;color:var(--doux);font-size:16px;padding:0 11px}#chapitres button[aria-current]{color:var(--encre);font-weight:500}
 .ico{width:44px;padding:0;display:grid;place-items:center;flex:none}.ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ico .b{display:none}.pause #pause .a,.muet #son .a{display:none}.pause #pause .b,.muet #son .b{display:block}
@@ -77,6 +77,28 @@ dl{margin:0;display:flex;flex-wrap:wrap;gap:6px 26px}dt{font-size:14px;color:var
 #volhud{align-items:flex-end;align-content:flex-end;justify-content:space-between;gap:16px;padding:20px var(--cotes) calc(20px + var(--bas));flex-wrap:wrap}
 #volhud p{margin:0;max-width:640px;text-shadow:0 0 12px #000,0 1px 3px #000}
 #volhud button{background:#050507a8}
+.tel-seul{display:none}
+/* Téléphone : image plein écran, une seule commande compacte, un toucher pour l'afficher ou la cacher */
+.tel{--bord:max(14px,var(--bas))}
+.tel .tel-seul{display:block}
+.tel #barre{inset:auto var(--cotes) var(--bord);max-width:480px;margin-inline:auto;height:62px;padding:0 6px;gap:0;flex-wrap:nowrap;background:#0a0a0dbd;border-radius:20px;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transform:translateY(10px);transition:opacity .25s,visibility .25s,transform .25s ease-out}
+.tel.actif #barre,.tel.pause #barre{transform:none}
+.tel[data-ecran=film]:not(.actif):not(.pause) #barre{opacity:0;visibility:hidden}
+.tel #chapitres,.tel #plein,.tel #autre span{display:none}
+.tel #pause{order:0}.tel #fil{order:1}.tel #son{order:2}.tel #autre{order:3;width:44px;padding:0;display:grid;place-items:center;flex:none;margin:0}
+.tel #autre svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.tel #fil{position:relative;left:0;right:0;top:0;flex:1;height:100%;margin:0 10px;display:flex;flex-direction:column;justify-content:center;gap:9px;touch-action:none;cursor:pointer}
+.tel #fil:focus-visible{outline:2px solid var(--encre);outline-offset:-4px;border-radius:12px}
+.tel #ou{font-size:15px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tel #rail{height:3px;border-radius:2px}.tel #avance{border-radius:2px}
+.tel #rail i{display:block;position:absolute;top:0;width:2px;height:3px;background:#0a0a0d}
+.tel #legende,.tel.actif[data-ecran=film] #legende,.tel.pause[data-ecran=film] #legende{bottom:calc(var(--bord) + 14px);translate:-50% 0;width:min(86vw,620px);font-size:clamp(17px,4.9vw,20px);transition:opacity .9s,translate .25s ease-out}
+.tel.actif[data-ecran=film] #legende,.tel.pause[data-ecran=film] #legende{translate:-50% -66px}
+.tel #legende::before{content:"";position:absolute;z-index:-1;inset:-90px -50vw -150px;background:linear-gradient(#0000,#000000b3 62%)}
+.tel #fin{padding:0 var(--cotes) var(--bord)}.tel .carte{background:#0a0a0dbd;border-radius:20px;max-width:720px;margin-inline:auto}.tel .ligne{white-space:nowrap}
+.tel #volhud{padding:20px var(--cotes) var(--bord);flex-direction:column;align-items:center;justify-content:flex-end;flex-wrap:nowrap;text-align:center}
+.tel #atterrir{background:#0a0a0dbd;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.tel[data-ecran=vol] #aide{animation:partir .8s 7s both}@keyframes partir{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
 </style>
 </head>
@@ -89,12 +111,12 @@ dl{margin:0;display:flex;flex-wrap:wrap;gap:6px 26px}dt{font-size:14px;color:var
   <div class="liens"><button id="installer" type="button" data-t="installer" hidden>Installer l’appli</button><button id="langue" type="button" data-t="langue">English</button><!--CODE--><p id="ios" data-t="ios" hidden></p></div></div>
 </section>
 <p id="legende" aria-live="polite"></p>
-<div id="barre"><div id="fil"><div id="avance"></div></div>
+<div id="barre"><div id="fil"><span id="ou" class="tel-seul"></span><div id="rail"><div id="avance"></div></div></div>
   <button class="ico" id="pause" type="button" data-nom="pause" aria-label="Pause"><svg class="a" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg><svg class="b" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
   <nav id="chapitres" aria-label="Chapitres"></nav>
   <button class="ico" id="son" type="button" data-nom="couper" aria-label="Couper le son"><svg class="a" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4.5 4.5 0 010 6M19 6.5a8 8 0 010 11"/></svg><svg class="b" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM17 10l4 4M21 10l-4 4"/></svg></button>
   <button class="ico" id="plein" type="button" data-nom="plein" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-  <button id="autre" type="button" data-t="autre">Autre prénom</button>
+  <button id="autre" type="button" data-nom="autre" aria-label="Autre prénom"><span data-t="autre">Autre prénom</span><svg class="tel-seul" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
 <section id="fin"><div class="carte"><h2 id="f-nom"></h2><dl id="f-liste"></dl>
   <div class="actions"><button class="plein" id="voler" type="button">Voler librement</button><button class="ligne" id="partager" type="button" data-t="partager">Partager</button><button class="ligne" id="revoir" type="button" data-t="revoir">Revoir</button><button class="ligne" id="autre2" type="button" data-t="autre">Autre prénom</button></div>

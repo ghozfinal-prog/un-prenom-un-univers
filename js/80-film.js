@@ -211,5 +211,5 @@ function dessiner(t, mode) { // mode : 'titre' | 'film' | 'vol'
   else if (t < H.pays) R = scPlanete(t);
   else R = scPays(t);
   const h = halo(CIB.a); vers(null);
-  utiliser(P_FIN, { uI: CIB.a.t, uB: h.t, uHalo: R.halo, uExpo: R.expo, uFondu: R.fondu, uBandes: R.bandes, uGrain: R.grain, uT: t % 61, uAsp: aspect(), uVis: R.vis, uCA: R.ca, uFlash: R.flash, uSol: R.sol, uAstre: R.astre }); plein();
+  utiliser(P_FIN, { uI: CIB.a.t, uB: h.t, uHalo: R.halo, uExpo: R.expo, uFondu: R.fondu, uBandes: TELEPHONE ? 0 : R.bandes, uGrain: R.grain, uT: t % 61, uAsp: aspect(), uVis: R.vis, uCA: R.ca, uFlash: R.flash, uSol: R.sol, uAstre: R.astre }); plein();
 }
