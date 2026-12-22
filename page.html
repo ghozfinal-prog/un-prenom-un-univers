@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Un prénom, un univers</title>
+<meta name="description" content="Tape un prénom, il devient un univers entier : Big Bang, galaxie, trou noir, planète et musique, calculés en direct.">
+<meta name="theme-color" content="#000000">
+<meta name="referrer" content="no-referrer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Un prénom, un univers">
+<meta property="og:description" content="Tape un prénom. Mets le son. Regarde ce qu’il devient.">
+<!--ADRESSE--><meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<meta name="apple-mobile-web-app-title" content="Univers">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+@font-face{font-family:Jost;src:url(polices/jost-cyrillique.woff2) format("woff2");font-weight:400 500;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Jost;src:url(polices/jost-latin-ext.woff2) format("woff2");font-weight:400 500;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Jost;src:url(polices/jost-latin.woff2) format("woff2");font-weight:400 500;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{color-scheme:dark;--encre:#f4efe6;--doux:#b9b4ab;--fond:#000;--bas:env(safe-area-inset-bottom,0px);--haut:env(safe-area-inset-top,0px);--cotes:max(16px,2.4vw,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));--clavier:0px}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--fond);overflow:hidden;overscroll-behavior:none}
+body{color:var(--encre);font:400 17px/1.45 "Jost","Futura","Century Gothic","Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;background:#000}
+[data-ecran=titre] #c{transform:translateY(calc(var(--clavier) * -.5))}
+#c:active{cursor:grabbing}
+[data-ecran=vol] #c{cursor:crosshair}[data-ecran=titre] #c{cursor:default}
+[data-ecran=film]:not(.actif) #c{cursor:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;min-height:44px;padding:0 14px;border-radius:22px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--encre);outline-offset:3px}
+.plein{background:var(--encre);color:#0b0a09;padding:0 24px;font-weight:500;transition:transform .16s ease-out,opacity .2s}
+.plein:active{transform:scale(.97)}.plein:disabled{opacity:.35;cursor:default}
+.ligne{box-shadow:inset 0 0 0 1px #ffffff59;padding:0 20px}
+section{position:fixed;inset:0;display:flex;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s;pointer-events:none}
+section button,section form,.carte{pointer-events:auto}
+[data-ecran=charge] #charge,[data-ecran=titre] #titre,[data-ecran=fin] #fin,[data-ecran=vol] #volhud,[data-ecran=erreur] #erreur{opacity:1;visibility:visible}
+#charge,#erreur{align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;gap:18px}
+#charge i{display:block;width:180px;height:2px;background:#ffffff2e;overflow:hidden}#jauge{display:block;height:100%;background:var(--encre);transform:scaleX(0);transform-origin:left;transition:transform .2s}
+#titre{flex-direction:column;align-items:center;justify-content:space-between;padding:calc(clamp(16px,7vh,72px) + var(--haut)) 20px calc(clamp(14px,3.4vh,34px) + var(--bas) + var(--clavier));text-align:center}
+h1{font-weight:400;font-size:clamp(30px,4.4vw,46px);line-height:1.08;margin:0;text-wrap:balance}
+#titre p{margin:10px 0 0;color:var(--doux)}
+.bas{width:100%;display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2.6vh,26px)}
+.liens{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 6px}.liens button,.liens a{color:var(--doux);font-size:15px;min-height:44px;padding:0 12px;border-radius:22px;display:inline-flex;align-items:center;text-decoration:none;pointer-events:auto}.liens a:focus-visible{outline:2px solid var(--encre);outline-offset:-3px}#ios{flex-basis:100%;margin:0;font-size:14px;color:var(--doux)}
+.saisie .liens{display:none}
+form{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:flex-end;width:min(100%,520px)}
+label{flex:1 1 220px;text-align:left;font-size:15px;color:var(--doux)}
+input{display:block;width:100%;height:48px;background:none;border:0;border-bottom:1.5px solid #ffffff8c;border-radius:0;font-size:24px;color:var(--encre);padding:0 2px}
+input:focus-visible{outline:0;border-bottom-color:#fff;box-shadow:0 1.5px 0 #fff}
+#legende{position:fixed;left:50%;bottom:calc(5.75vh + var(--bas));translate:-50% 50%;width:min(92vw,820px);text-align:center;font-size:clamp(18px,2.1vw,27px);line-height:1.3;opacity:0;transition:opacity .9s;pointer-events:none;margin:0;text-shadow:0 0 18px #000c,0 1px 3px #000a;text-wrap:balance}
+#legende.vu{opacity:1}
+.actif[data-ecran=film] #legende,.pause[data-ecran=film] #legende{translate:-50% -64px}
+#barre{position:fixed;inset:auto 0 0;padding:26px var(--cotes) calc(14px + var(--bas));display:flex;align-items:center;gap:4px;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;background:linear-gradient(#0000,#000c)}
+.actif[data-ecran=film] #barre,.pause[data-ecran=film] #barre,[data-ecran=film] #barre:focus-within{opacity:1;visibility:visible}
+#fil{position:absolute;left:var(--cotes);right:var(--cotes);top:18px;height:2px;background:#ffffff33}#avance{height:100%;background:var(--encre);transform-origin:left;transform:scaleX(0)}
+#chapitres{flex:1;display:flex;overflow-x:auto;scrollbar-width:none}#chapitres button{flex:none;color:var(--doux);font-size:16px;padding:0 11px}#chapitres button[aria-current]{color:var(--encre);font-weight:500}
+.ico{width:44px;padding:0;display:grid;place-items:center;flex:none}.ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ico .b{display:none}.pause #pause .a,.muet #son .a{display:none}.pause #pause .b,.muet #son .b{display:block}
+@media(hover:hover){button:hover,.liens a:hover{background:#ffffff1f}.plein:hover{background:#fff}#chapitres button:hover{color:var(--encre)}}
+#fin{align-items:flex-end;padding:0 var(--cotes) calc(max(16px,3vh) + var(--bas))}
+.carte{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 36px;align-items:center;width:100%;background:#050507a8;border-radius:18px;padding:16px 22px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.carte h2{margin:0;font-weight:500;font-size:28px;line-height:1.1;overflow-wrap:anywhere;max-width:9em}
+dl{margin:0;display:flex;flex-wrap:wrap;gap:6px 26px}dt{font-size:14px;color:var(--doux);line-height:1.2}dd{margin:0;font-variant-numeric:tabular-nums}
+.actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.carte small{grid-column:1/-1;font-size:14px;color:var(--doux)}
+@media(max-width:1000px){.carte{grid-template-columns:minmax(0,1fr)}.actions{justify-content:flex-start}}
+#chapitres button:focus-visible{outline-offset:-3px}
+@media(max-width:760px){#barre{flex-wrap:wrap}#chapitres{flex:1 0 100%;order:-1;margin-inline:-11px}#autre{margin-left:auto}.actif[data-ecran=film] #legende,.pause[data-ecran=film] #legende{translate:-50% -104px}}
+@media(max-width:560px){.carte{padding:14px 16px;gap:10px}.carte h2{font-size:24px}dl{gap:4px 18px}.actions .plein{flex:1 1 100%}.actions .ligne{flex:1 1 auto;padding:0 12px}.carte small{display:none}}
+@media(max-height:480px){#titre h1{font-size:26px}#titre p{margin-top:2px}.liens a,.liens button{min-height:36px}.carte{grid-template-columns:auto minmax(0,1fr);padding:10px 16px;gap:8px 24px}.actions{grid-column:1/-1;flex-wrap:nowrap;overflow-x:auto}.actions .plein{flex:none}.carte h2{font-size:22px}.carte small{display:none}dl{gap:2px 16px}dt{font-size:12px}dd{font-size:15px}}
+#volhud{align-items:flex-end;align-content:flex-end;justify-content:space-between;gap:16px;padding:20px var(--cotes) calc(20px + var(--bas));flex-wrap:wrap}
+#volhud p{margin:0;max-width:640px;text-shadow:0 0 12px #000,0 1px 3px #000}
+#volhud button{background:#050507a8}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body data-ecran="charge">
+<canvas id="c" aria-label="Univers en trois dimensions, calculé en direct"></canvas>
+<section id="charge"><p style="margin:0" data-t="attente">Préparation de la lumière</p><i><b id="jauge"></b></i></section>
+<section id="titre">
+  <div><h1 data-t="titre">Un prénom, un univers</h1><p id="intro" data-t="intro">Mets le son. Ça dure trois minutes.</p></div>
+  <div class="bas"><form id="forme" autocomplete="off"><label for="prenom"><span data-t="champ">Tape un prénom</span><input id="prenom" name="prenom" maxlength="28" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"></label><button class="plein" id="go" data-t="creer" disabled>Créer</button></form>
+  <div class="liens"><button id="installer" type="button" data-t="installer" hidden>Installer l’appli</button><button id="langue" type="button" data-t="langue">English</button><!--CODE--><p id="ios" data-t="ios" hidden></p></div></div>
+</section>
+<p id="legende" aria-live="polite"></p>
+<div id="barre"><div id="fil"><div id="avance"></div></div>
+  <button class="ico" id="pause" type="button" data-nom="pause" aria-label="Pause"><svg class="a" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg><svg class="b" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
+  <nav id="chapitres" aria-label="Chapitres"></nav>
+  <button class="ico" id="son" type="button" data-nom="couper" aria-label="Couper le son"><svg class="a" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4.5 4.5 0 010 6M19 6.5a8 8 0 010 11"/></svg><svg class="b" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM17 10l4 4M21 10l-4 4"/></svg></button>
+  <button class="ico" id="plein" type="button" data-nom="plein" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button id="autre" type="button" data-t="autre">Autre prénom</button>
+</div>
+<section id="fin"><div class="carte"><h2 id="f-nom"></h2><dl id="f-liste"></dl>
+  <div class="actions"><button class="plein" id="voler" type="button">Voler librement</button><button class="ligne" id="partager" type="button" data-t="partager">Partager</button><button class="ligne" id="revoir" type="button" data-t="revoir">Revoir</button><button class="ligne" id="autre2" type="button" data-t="autre">Autre prénom</button></div>
+  <small data-t="note">Le même prénom redonne toujours le même univers. Une seule lettre change, et tout change.</small></div></section>
+<section id="volhud"><p id="aide">La souris dirige le vol. Garde le clic appuyé pour accélérer. La molette change l’heure du jour.</p><button class="ligne" id="atterrir" type="button" data-t="retour">Revenir au ciel</button></section>
+<section id="erreur"><h1 data-t="impossible">Impossible d’afficher l’univers ici</h1><p data-t="besoin">Il faut un navigateur récent avec l’accélération graphique activée.</p><p id="detail" style="color:var(--doux);font-size:14px;max-width:70ch;overflow-wrap:anywhere"></p></section>
+<noscript><p style="position:fixed;inset:40% 20px auto;text-align:center">Active JavaScript pour voir l’univers.</p></noscript>
+<!--SCRIPTS-->
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "un-prenom-un-univers",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Tape un prénom, il devient un univers entier. Type a name, it becomes a whole universe.",
+  "scripts": {
+    "construire": "node outils/construire.mjs",
+    "voir": "node outils/construire.mjs && node outils/servir.mjs",
+    "essai": "node outils/construire.mjs && node outils/essai.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "devDependencies": { "playwright-core": "^1.50.0" }
+}

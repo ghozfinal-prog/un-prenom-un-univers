@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "Un prénom, un univers",
+  "short_name": "Univers",
+  "description": "Tape un prénom, il devient un univers entier : Big Bang, galaxie, trou noir, planète et musique, calculés en direct.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "categories": ["entertainment", "music", "graphics"],
+  "icons": [
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-masque-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "icones/capture-large.jpg", "sizes": "1280x720", "type": "image/jpeg", "form_factor": "wide" },
+    { "src": "icones/capture-haute.jpg", "sizes": "720x1280", "type": "image/jpeg", "form_factor": "narrow" }
+  ]
+}
